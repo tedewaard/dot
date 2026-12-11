@@ -1,7 +1,7 @@
 {
-  "lastChangelogVersion": "1.7.0",
+  "lastChangelogVersion": "1.9.1",
   "defaultProvider": "anthropic",
-  "defaultModel": "claude-opus-5-5",
+  "defaultModel": "claude-fable-5-2",
   "defaultTools": [
     "+codemode"
   ],
@@ -15,7 +15,8 @@
     "npm:pi-beads-companion",
     "npm:egm",
     "npm:@rizkiaprita/egm",
-    "npm:pi-neuralwatt"
+    "npm:pi-neuralwatt",
+    "https://github.com/cathrynlavery/diagram-design"
   ],
   "warnings": {
     "anthropicExtraUsage": false
@@ -29,7 +30,8 @@
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-web-access\",\"scope\":\"user\"}": "0.48.0",
     "{\"source\":\"npm:@tintinweb/pi-subagents\",\"scope\":\"user\"}": "0.26.3",
-    "{\"source\":\"npm:@narumitw/pi-plan-mode\",\"scope\":\"user\"}": "0.63.3",
+    "{\"source\":\"npm:@narumitw/pi-plan-mode\",\"scope\":\"user\"}": "0.66.0",
     "{\"source\":\"npm:pi-mcp-adapter\",\"scope\":\"user\"}": "7.0.1"
-  }
+  },
+  "radiusIntroShown": true
 }
