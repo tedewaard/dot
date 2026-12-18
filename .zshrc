@@ -10,19 +10,9 @@ esac
 
 alias ls='ls --color=auto'
 
-# Adding VCS info (jj or git) to command prompt
-# jj: (nearest-bookmark›change-id), ∅ = empty change, ! = conflict
+# Adding git branch to command prompt
 parse_git_branch() {
-    if jj --ignore-working-copy root >/dev/null 2>&1; then
-        local bm cur
-        bm=$(jj log --ignore-working-copy --no-graph -r 'heads(::@ & bookmarks())' \
-             -T 'bookmarks.map(|b| b.name()).join(",")' 2>/dev/null)
-        cur=$(jj log --ignore-working-copy --no-graph -r @ \
-             -T 'change_id.shortest() ++ if(empty,"∅") ++ if(conflict,"!")' 2>/dev/null)
-        echo "(${bm:+$bm›}$cur)"
-    else
-        git branch 2> /dev/null | sed -e '/^[^*]/d' -e 's/* \(.*\)/(\1)/'
-    fi
+    git branch 2> /dev/null | sed -e '/^[^*]/d' -e 's/* \(.*\)/(\1)/'
 }
 
 parse_kube_config() {
@@ -134,7 +124,6 @@ set -o vi
 
 # Completion system
 autoload -Uz compinit && compinit
-source <(COMPLETE=zsh jj)
 
 if [ -s "$HOME/.cargo/env" ]; then
     . "$HOME/.cargo/env"
