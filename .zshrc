@@ -167,3 +167,7 @@ export PATH="$FLYCTL_INSTALL/bin:$PATH"
 eval "$(atuin init zsh)"
 
 . "$HOME/.local/bin/env"
+
+
+# Added by Antigravity CLI installer
+export PATH="/Users/tedewaard/.local/bin:$PATH"

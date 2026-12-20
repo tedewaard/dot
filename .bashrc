@@ -248,3 +248,7 @@ for _c in kubectl flux bd; do _cached_completion "$_c"; done
 unset _c
 
 . "$HOME/.local/bin/env"
+
+
+# Added by Antigravity CLI installer
+export PATH="/Users/tedewaard/.local/bin:$PATH"

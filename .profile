@@ -54,3 +54,7 @@ test -r /home/tedewaard/.opam/opam-init/init.sh && . /home/tedewaard/.opam/opam-
 . "$HOME/.atuin/bin/env"
 
 . "$HOME/.local/bin/env"
+
+
+# Added by Antigravity CLI installer
+export PATH="/Users/tedewaard/.local/bin:$PATH"
