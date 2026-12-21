@@ -25,12 +25,20 @@
 #     pi/settings.json, pi/extensions/ (dir stays writable for pi's runtime
 #     state: auth.json, sessions/, bin/, models-store.json, etc.)
 #
+#   ~/.gemini/:
+#     agy/mcp_config.json -> ~/.gemini/config/mcp_config.json
+#     agy/hooks.json      -> ~/.gemini/config/hooks.json
+#     agy/hooks/          -> ~/.gemini/config/hooks
+#     agy/settings.json   -> ~/.gemini/antigravity-cli/settings.json
+#     (dirs stay writable for agy runtime state: auth, brain, logs, plugins)
+#
 #   Global agent instructions (shared across AI harnesses):
 #     agents/AGENTS.md -> ~/.pi/agent/AGENTS.md (pi)
 #     agents/AGENTS.md -> ~/.claude/CLAUDE.md   (Claude Code)
+#     agents/AGENTS.md -> ~/.gemini/AGENTS.md   (Antigravity)
 #
 #   Agent skills (shared across AI harnesses, Agent Skills standard):
-#     skills/ -> ~/.agents/skills (pi, standard location)
+#     skills/ -> ~/.agents/skills (pi, Antigravity, standard location)
 #     skills/ -> ~/.claude/skills (Claude Code)
 #
 
@@ -110,6 +118,24 @@ readonly PI_TARGETS=(
     "extensions"
 )
 
+# Files/dirs to symlink into ~/.gemini (Antigravity / agy CLI).
+# Only hand-written config goes here -- parent dirs stay real directories so
+# agy can write runtime state (auth, brain, logs, conversations, plugins).
+# Parallel arrays: source path (relative to DOTFILES_DIR) and target path
+# (relative to ~/.gemini). Entries may be files or directories.
+readonly AGY_SOURCES=(
+    "agy/mcp_config.json"
+    "agy/hooks.json"
+    "agy/hooks"
+    "agy/settings.json"
+)
+readonly AGY_TARGETS=(
+    "config/mcp_config.json"
+    "config/hooks.json"
+    "config/hooks"
+    "antigravity-cli/settings.json"
+)
+
 # Agent skills: one canonical, harness-neutral skills directory symlinked into
 # each AI harness's discovery location. Targets are relative to $HOME.
 # Parent dirs (e.g. ~/.claude) stay real directories for harness runtime state.
@@ -127,6 +153,7 @@ readonly AGENTS_SOURCE="agents/AGENTS.md"
 readonly AGENTS_TARGETS=(
     ".pi/agent/AGENTS.md"
     ".claude/CLAUDE.md"
+    ".gemini/AGENTS.md"
 )
 
 # TPM repository URL
@@ -374,6 +401,27 @@ symlink_pi_files() {
             create_symlink "$source" "$target"
         else
             print_warning "Skipping missing pi config: ${PI_SOURCES[$i]}"
+        fi
+    done
+}
+
+# Symlink Antigravity (agy) config into ~/.gemini
+symlink_agy_files() {
+    print_header "Symlinking Antigravity (agy) Config"
+
+    # Parent dirs stay real directories so agy can write runtime state there.
+    ensure_directory "$HOME/.gemini"
+
+    local i
+    for i in "${!AGY_SOURCES[@]}"; do
+        local source="$DOTFILES_DIR/${AGY_SOURCES[$i]}"
+        local target="$HOME/.gemini/${AGY_TARGETS[$i]}"
+
+        if [ -e "$source" ]; then
+            ensure_directory "$(dirname "$target")"
+            create_symlink "$source" "$target"
+        else
+            print_warning "Skipping missing agy config: ${AGY_SOURCES[$i]}"
         fi
     done
 }
@@ -629,6 +677,35 @@ verify_installation() {
         fi
     done
 
+    # Check agy files
+    for i in "${!AGY_SOURCES[@]}"; do
+        local source="$DOTFILES_DIR/${AGY_SOURCES[$i]}"
+        local target="$HOME/.gemini/${AGY_TARGETS[$i]}"
+
+        if [ ! -e "$source" ]; then
+            continue  # Skip entries that don't exist in source
+        fi
+
+        ((checked++)) || true
+
+        if [ -L "$target" ]; then
+            local current_target
+            current_target="$(readlink -f "$target")"
+            local expected_target
+            expected_target="$(readlink -f "$source")"
+
+            if [ "$current_target" = "$expected_target" ]; then
+                ((valid++)) || true
+            else
+                print_error "Invalid symlink: ${target/#$HOME/\~}"
+                all_valid=false
+            fi
+        else
+            print_error "Not a symlink: ${target/#$HOME/\~}"
+            all_valid=false
+        fi
+    done
+
     if [ "$all_valid" = true ]; then
         print_success "All $valid/$checked symlinks verified successfully"
         return 0
@@ -696,19 +773,22 @@ main() {
     # Step 5: Symlink pi agent config
     symlink_pi_files
 
-    # Step 6: Symlink shared agent skills
+    # Step 6: Symlink Antigravity (agy) config
+    symlink_agy_files
+
+    # Step 7: Symlink shared agent skills
     symlink_skills
 
-    # Step 7: Symlink shared agent instructions
+    # Step 8: Symlink shared agent instructions
     symlink_agents_file
 
-    # Step 8: Install TPM
+    # Step 9: Install TPM
     install_tpm
 
-    # Step 9: Verify installation
+    # Step 10: Verify installation
     verify_installation
 
-    # Step 10: Print post-install instructions
+    # Step 11: Print post-install instructions
     print_post_install_instructions
 
     echo -e "${GREEN}${BOLD}✓ Installation successful!${NC}\n"

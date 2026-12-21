@@ -1,0 +1,25 @@
+{
+  "beads-prime": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python3 ./hooks/bd-prime.py",
+        "timeout": 10
+      }
+    ]
+  },
+  "safety-net": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./hooks/safety-net.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
