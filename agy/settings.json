@@ -1,6 +1,30 @@
 {
   "$schema": "https://antigravity.google/schemas/v1/settings.json",
+  "allowNonWorkspaceAccess": true,
   "colorScheme": "dark",
   "editorMode": "vim",
-  "vimInsertFirst": false
+  "permissions": {
+    "allow": [
+      "mcp(openseo/whoami)",
+      "mcp(openseo/update_project_context)",
+      "mcp(openseo/save_keywords)",
+      "mcp(openseo/create_rank_tracker)",
+      "mcp(openseo/run_site_audit)",
+      "mcp(openseo/get_business_profile)",
+      "command(git push origin main)",
+      "mcp(openseo/get_audit_status)",
+      "mcp(openseo/add_rank_tracking_keywords)"
+    ]
+  },
+  "trustedWorkspaces": [
+    "/Users/tedewaard/repo/EER",
+    "/Users/tedewaard",
+    "/Users/tedewaard/repo/homelab"
+  ],
+  "usageIndicators": [
+    "context",
+    "quota",
+    "reset"
+  ],
+  "vimInsertFirst": true
 }
