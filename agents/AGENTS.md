@@ -1,5 +1,9 @@
 # Global agent instructions
 
+## Rules
+Don't ever use local kubeconfig files to run kubectl commands directly against the cluster unless I tell you.
+You can instead use the infra-mcp server, which should have read tooling to our K8s clusters.
+
 ## Issue Tracking (beads)
 
 All issue tracking uses **bd (beads)** against a single shared database per machine:
