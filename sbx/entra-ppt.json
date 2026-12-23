@@ -1,0 +1,28 @@
+{
+  "issuer": "https://login.microsoftonline.com/9c7ac93e-3107-420a-a1c8-ad14fe701c90/v2.0",
+  "authorization_endpoint": "https://login.microsoftonline.com/9c7ac93e-3107-420a-a1c8-ad14fe701c90/oauth2/v2.0/authorize",
+  "token_endpoint": "https://login.microsoftonline.com/9c7ac93e-3107-420a-a1c8-ad14fe701c90/oauth2/v2.0/token",
+  "jwks_uri": "https://login.microsoftonline.com/9c7ac93e-3107-420a-a1c8-ad14fe701c90/discovery/v2.0/keys",
+  "response_types_supported": [
+    "code",
+    "id_token",
+    "code id_token",
+    "id_token token"
+  ],
+  "scopes_supported": [
+    "openid",
+    "profile",
+    "email",
+    "offline_access"
+  ],
+  "grant_types_supported": [
+    "authorization_code",
+    "refresh_token"
+  ],
+  "code_challenge_methods_supported": [
+    "S256"
+  ],
+  "token_endpoint_auth_methods_supported": [
+    "none"
+  ]
+}

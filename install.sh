@@ -20,6 +20,7 @@
 #     herdr/config.toml (single file, dir left writable for runtime state)
 #     mcp/mcp.json (single file, dir left writable for runtime state)
 #     rex/init.lua (single file)
+#     sbx/entra-ppt.json -> sbx-mcp/entra-ppt.json (OAuth metadata for sbx mcp add)
 #
 #   ~/.pi/agent/:
 #     pi/settings.json, pi/extensions/ (dir stays writable for pi's runtime
@@ -97,11 +98,13 @@ readonly CONFIG_FILE_SOURCES=(
     "herdr/config.toml"
     "mcp/mcp.json"
     "rex/init.lua"
+    "sbx/entra-ppt.json"
 )
 readonly CONFIG_FILE_TARGETS=(
     "herdr/config.toml"
     "mcp/mcp.json"
     "rex/init.lua"
+    "sbx-mcp/entra-ppt.json"
 )
 
 # Files/dirs to symlink into ~/.pi/agent (pi coding agent).
