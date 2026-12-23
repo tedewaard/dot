@@ -1,0 +1,32 @@
+[user]
+	email = trevor.edewaard@parkplacetech.com
+	name = Trevor Edewaard
+[core]
+	editor = vim
+[beads]
+	role = maintainer
+
+# Use the EMU SSH key for work orgs
+[url "git@github-ppt:ppt-enterprise/"]
+   insteadOf = git@github.com:ppt-enterprise/
+   insteadOf = https://github.com/ppt-enterprise/
+[url "git@github-ppt:ppt-cloud/"]
+   insteadOf = git@github.com:ppt-cloud/
+   insteadOf = https://github.com/ppt-cloud/
+[url "git@github-ppt:ppt-product/"]
+   insteadOf = git@github.com:ppt-product/
+   insteadOf = https://github.com/ppt-product/
+
+# Use the EMU commit identity for work orgs
+[includeIf "hasconfig:remote.*.url:git@github.com:ppt-enterprise/**"]
+   path = ~/.gitconfig-ppt
+[includeIf "hasconfig:remote.*.url:https://github.com/ppt-enterprise/**"]
+   path = ~/.gitconfig-ppt
+[includeIf "hasconfig:remote.*.url:git@github.com:ppt-cloud/**"]
+   path = ~/.gitconfig-ppt
+[includeIf "hasconfig:remote.*.url:https://github.com/ppt-cloud/**"]
+   path = ~/.gitconfig-ppt
+[includeIf "hasconfig:remote.*.url:git@github.com:ppt-product/**"]
+   path = ~/.gitconfig-ppt
+[includeIf "hasconfig:remote.*.url:https://github.com/ppt-product/**"]
+   path = ~/.gitconfig-ppt
