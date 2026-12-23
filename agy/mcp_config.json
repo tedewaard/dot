@@ -38,6 +38,9 @@
     },
     "gitlab": {
       "url": "https://gitlab.com/api/v4/mcp"
+    },
+    "openseo": {
+      "url": "https://app.openseo.so/mcp"
     }
   }
 }
