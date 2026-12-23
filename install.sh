@@ -22,6 +22,9 @@
 #     rex/init.lua (single file)
 #     sbx/entra-ppt.json -> sbx-mcp/entra-ppt.json (OAuth metadata for sbx mcp add)
 #
+#   ~/.local/bin/:
+#     sbx/pisbx -> pisbx (open Pi in a Docker Sandbox)
+#
 #   ~/.pi/agent/:
 #     pi/settings.json, pi/extensions/ (dir stays writable for pi's runtime
 #     state: auth.json, sessions/, bin/, models-store.json, etc.)
@@ -105,6 +108,15 @@ readonly CONFIG_FILE_TARGETS=(
     "mcp/mcp.json"
     "rex/init.lua"
     "sbx-mcp/entra-ppt.json"
+)
+
+# Scripts to symlink into ~/.local/bin.
+# Parallel arrays: source path (relative to DOTFILES_DIR) and command name.
+readonly BIN_SOURCES=(
+    "sbx/pisbx"
+)
+readonly BIN_TARGETS=(
+    "pisbx"
 )
 
 # Files/dirs to symlink into ~/.pi/agent (pi coding agent).
@@ -383,6 +395,25 @@ symlink_config_files() {
             create_symlink "$source" "$target"
         else
             print_warning "Skipping missing file: $source_file"
+        fi
+    done
+}
+
+# Symlink scripts into ~/.local/bin
+symlink_bin_files() {
+    print_header "Symlinking Scripts"
+
+    ensure_directory "$HOME/.local/bin"
+
+    local i
+    for i in "${!BIN_SOURCES[@]}"; do
+        local source="$DOTFILES_DIR/${BIN_SOURCES[$i]}"
+        local target="$HOME/.local/bin/${BIN_TARGETS[$i]}"
+
+        if [ -f "$source" ]; then
+            create_symlink "$source" "$target"
+        else
+            print_warning "Skipping missing script: ${BIN_SOURCES[$i]}"
         fi
     done
 }
@@ -774,6 +805,7 @@ main() {
     symlink_config_files
 
     # Step 5: Symlink pi agent config
+    symlink_bin_files
     symlink_pi_files
 
     # Step 6: Symlink Antigravity (agy) config

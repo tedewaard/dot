@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Open Pi in a Docker Sandbox for a project. Creates the sandbox the first time.
+#
+# Usage: pisbx [project-dir] [sandbox-name]
+#   pisbx                    current directory, named pi-<dir>
+#   pisbx ~/repo/foo         named pi-foo
+#   pisbx ~/repo/foo bar     named bar
+#
+# PISBX_MCP       MCP servers to attach at creation, comma separated, or "none".
+#                 Each must already be "ready" in `sbx mcp ls`.
+# PISBX_NO_ATTACH set to 1 to create the sandbox without opening Pi.
+set -euo pipefail
+
+mcp="${PISBX_MCP:-gitlab,infra-mcp-ppt-qa}"
+settings="$HOME/.pi/agent/settings.json"
+
+# Host packages that don't work in a sandbox: it uses Pi's built-in MCP client,
+# and has no beads database or neuralwatt config.
+skip='["npm:pi-mcp-adapter","npm:pi-beads-companion","npm:pi-neuralwatt"]'
+
+dir="$(realpath -e "${1:-$PWD}")"
+default_name="pi-$(basename "$dir" | tr -cs 'A-Za-z0-9\n' '-' | sed 's/^-*//; s/-*$//')"
+name="${2:-$default_name}"
+
+# The sandbox can write to everything under the project directory.
+case "$HOME/.pi/agent/" in
+  "${dir%/}"/*) echo "pisbx: refusing to mount $dir: it contains your Pi credentials" >&2; exit 1 ;;
+esac
+
+existing="$(sbx ls --json | jq -r --arg n "$name" '.[]? | select(.name == $n) | .workspaces[0] // "none"')"
+
+if [[ -n "$existing" && "$existing" != "$dir" ]]; then
+  echo "pisbx: sandbox '$name' already exists for $existing" >&2
+  echo "       choose another name: pisbx $dir <name>" >&2
+  exit 1
+fi
+
+if [[ -z "$existing" ]]; then
+  mapfile -t packages < <(jq -r --argjson skip "$skip" \
+    '.packages[]? | if type == "object" then .source else . end | select(IN($skip[]) | not)' "$settings")
+
+  sbx create --name "$name" --static-mcp "$mcp" docker.io/sbx/pi:latest "$dir"
+  for p in "${packages[@]}"; do
+    sbx exec "$name" -- pi install "$p" </dev/null || echo "pisbx: could not install $p" >&2
+  done
+fi
+
+[[ "${PISBX_NO_ATTACH:-}" == 1 ]] || exec sbx run "$name"
